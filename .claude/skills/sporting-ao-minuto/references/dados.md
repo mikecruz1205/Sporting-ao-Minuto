@@ -11,6 +11,8 @@
 | Taças, estatísticas da época, plantel na base de dados | Wikipédia (+ zerozero e API-Football para IDs e fotografias) | **à mão** (abaixo) |
 | Previsão do tempo no dia de jogo | Open-Meteo (CC BY 4.0) | `/api/tempo`, só estádios de `dados/estadios.json` (coordenadas com fonte) |
 | Pontos da Fantasy | estatísticas por jogo | nenhuma fonte grátis: administrador introduz no painel de gestão, ou fonte paga |
+| Golos, lances, notas e estatísticas que as fontes acima não dão | notícias (RTP, Record, A Bola, Leonino…) | `dados/jogos_noticias.json` no ramo `dados-noticias`, escrito pelas tarefas agendadas do Claude (abaixo) |
+| Resultado na lista quando a Wikipédia se atrasa | football-data (base de dados) | `completarComBase()` no `app.js` |
 
 O que usa a base de dados: Fantasy, prognósticos, Desafio da Semana, `/calendario.ics`,
 páginas `/jogo/…` e `/jogador/…`.
@@ -55,3 +57,26 @@ Notas: as estatísticas por prova da Wikipédia vêm por vezes com números cola
 ("Liga: 82 jogos"); a importação só usa o total da época, que está certo. A
 Wikipédia demora algumas horas a pôr o resultado depois do jogo; a football-data
 costuma ser mais rápida.
+
+## Factos das notícias (tarefas agendadas do Claude)
+
+- Ficheiro: `dados/jogos_noticias.json`. A cópia que manda é a do ramo
+  **`dados-noticias`** (o servidor lê-a do GitHub raw, cache de ~1–5 min); a do
+  `main` é só a reserva sem rede. Não editar o ficheiro no `main`: escreve-se no
+  ramo (`git checkout -B dados-noticias origin/dados-noticias`, editar, push).
+- Regras impostas na leitura (`api/_factos.py`, testes em
+  `tests/test_factos.py`): resultado e golos com **2 jornais diferentes**;
+  restantes lances/notas/estatísticas com 1 fonte https; golos a mais para o
+  resultado saem; "direto" com mais de 40 min passa a desconhecido.
+- Onde aparece: `/api/jogo` (fonte `nt`, última prioridade: só preenche lances,
+  notas e estatísticas), `/api/factos` → `completarComNoticias()` no `app.js`
+  (marcadores na lista e, nos jogos que a Wikipédia ainda não fechou, nos
+  melhores marcadores).
+- Tarefas agendadas (claude.ai/code/routines, modelo Sonnet 5.5, gastam a
+  quota da subscrição do utilizador): **diária** às 9:00 de Lisboa
+  (`trig_01JxZbiUtBUJyqtPzX49T6QY`) e **uma por jogo**, a arrancar 5 min antes
+  do apito e a acompanhar o jogo de ~10 em 10 min. O intervalo mínimo de uma
+  tarefa recorrente é 1 hora, por isso os jogos são tarefas de uma só vez
+  (`run_once_at`). Criadas até 12/12/2026: quando o calendário avançar, criar as
+  dos jogos seguintes (RemoteTrigger `create`) e, se uma hora mudar, `update`.
+- Ver o que uma tarefa fez: RemoteTrigger `list_runs` + `get_run_log`.
