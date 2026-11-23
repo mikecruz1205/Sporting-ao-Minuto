@@ -146,9 +146,39 @@ def _ler_raw(ramo, abrir):
         return json.loads(r.read().decode("utf-8"))
 
 
+def _nome(s):
+    import unicodedata
+    return unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode("ascii").lower().strip()
+
+
+def com_titulos(dados, agora=None, confirmados=None):
+    """Junta os resultados lidos dos títulos dos jornais e do canal do clube
+    (api/_resultados.py) aos jogos que ainda não os têm. Passam pelas mesmas
+    regras (validar) que o ficheiro."""
+    try:
+        if confirmados is None:
+            import _resultados
+            confirmados = _resultados.como_factos(_resultados.obter())
+        novos = validar({"jogos": confirmados}, agora)["jogos"]
+    except Exception:
+        return dados
+    for d in novos:
+        if not d["resultado"]:
+            continue
+        j = next((x for x in dados["jogos"] if x["data"] == d["data"] and _nome(x["casa"]) == _nome(d["casa"])
+                  and _nome(x["fora"]) == _nome(d["fora"])), None)
+        if j is None:
+            dados["jogos"].append(d)
+        elif not j["resultado"]:
+            j["resultado"] = d["resultado"]
+            j["estado"] = "terminado"
+    return dados
+
+
 def ler(abrir=None, agora=None, validade=60):
     """Os factos já validados. Do ramo de dados no GitHub; sem resposta, da
-    cópia que vem com o site. Guardados em memória `validade` segundos."""
+    cópia que vem com o site. Guardados em memória `validade` segundos. Junta
+    os resultados lidos dos títulos (só fora dos testes, que passam `abrir`)."""
     if _CACHE["dados"] is not None and time.time() - _CACHE["t"] < validade and abrir is None:
         return _CACHE["dados"]
     bruto = None
@@ -162,6 +192,7 @@ def ler(abrir=None, agora=None, validade=60):
             bruto = {}
     dados = validar(bruto, agora)
     if abrir is None:
+        dados = com_titulos(dados, agora)
         _CACHE.update(t=time.time(), dados=dados)
     return dados
 

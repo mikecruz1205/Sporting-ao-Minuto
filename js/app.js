@@ -1551,7 +1551,7 @@ let jogosSincronizados = false;
    (antes mostrava-se o retrato guardado no código, de julho, como se fosse atual) */
 let jogosFalharam = false;
 let HORA_JOGOS = null;            // quando chegaram o calendário e os resultados
-const fonteDosJogos = () => `Fonte: Wikipédia${JOGOS.some(j => j.fonteResultado) ? ' e football-data (resultados que a Wikipédia ainda não pôs)' : ''}${JOGOS.some(j => j.fonteMarcadores) ? ' · golos ainda fora da Wikipédia: notícias' : ''}${HORA_JOGOS ? ` · atualizada às ${HORA_JOGOS.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}` : ''}`;
+const fonteDosJogos = () => `Fonte: Wikipédia${JOGOS.some(j => j.fonteResultado) ? ` · resultados que a Wikipédia ainda não pôs: ${[...new Set(JOGOS.map(j => j.fonteResultado).filter(Boolean).map(f => f.startsWith('notícias') ? 'notícias' : f))].join(' e ')}` : ''}${JOGOS.some(j => j.fonteMarcadores) ? ' · golos ainda fora da Wikipédia: notícias' : ''}${HORA_JOGOS ? ` · atualizada às ${HORA_JOGOS.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}` : ''}`;
 /* jogos e golos de cada jogador vêm do Wikipédia; com o plantel de recurso
    (retrato do zerozero) não os há, e não se mostram zeros no lugar deles */
 let estatisticasPlantel = false;
@@ -4498,7 +4498,7 @@ async function completarComBase(){
     if(j.golosCasa != null || new Date(j.data) > agora) continue;
     const b = porDia.get(String(j.data).slice(0, 10));
     if(!b || b.sporting_casa !== (chaveNome(j.casa) === chaveNome('Sporting CP'))) continue;
-    j.golosCasa = b.golos_casa; j.golosFora = b.golos_fora; j.fonteResultado = 'football-data';
+    j.golosCasa = b.golos_casa; j.golosFora = b.golos_fora; j.fonteResultado = 'base de dados do site (football-data e notícias)';
     mudou = true;
   }
   return mudou;
@@ -4516,10 +4516,18 @@ async function completarComNoticias(){
   if(!r.ok) return false;
   const factos = (await r.json()).jogos || [];
   let mudou = false;
+  const agora = Date.now();
   for(const j of JOGOS){
-    if((j.marcadoresCasa || []).length || (j.marcadoresFora || []).length) continue;
     const dia = String(j.data).slice(0, 10);
     const f = factos.find(x => x.data === dia && chaveNome(x.casa) === chaveNome(j.casa) && chaveNome(x.fora) === chaveNome(j.fora));
+    /* resultado que nem a Wikipédia nem a base de dados têm ainda (as taças,
+       por exemplo): o dos jornais e do canal do clube, com duas fontes */
+    if(f?.resultado && j.golosCasa == null && new Date(j.data) < agora){
+      j.golosCasa = f.resultado.casa; j.golosFora = f.resultado.fora;
+      j.fonteResultado = 'notícias (' + [...new Set(f.resultado.fontes.map(x => x.jornal))].join(', ') + ')';
+      mudou = true;
+    }
+    if((j.marcadoresCasa || []).length || (j.marcadoresFora || []).length) continue;
     const golos = (f?.eventos || []).filter(e => GOLOS_TIPOS.includes(e.tipo));
     if(!golos.length) continue;
     const conv = e => ({ nome: e.jogador || 'jogador não indicado',
@@ -4587,8 +4595,10 @@ async function sincronizar(){
       JOGOS = [...mapa.values()].sort((a,b) => new Date(a.data) - new Date(b.data));
     }
 
-    try{ await completarComBase(); }catch(e){ /* sem a base de dados ficam só os da Wikipédia */ }
+    /* primeiro os factos das notícias (dizem os jornais de cada resultado),
+       depois a base de dados para o que ainda faltar */
     try{ await completarComNoticias(); }catch(e){ /* sem os factos das notícias fica o que há */ }
+    try{ await completarComBase(); }catch(e){ /* sem a base de dados ficam só os da Wikipédia */ }
 
     pintarProximoJogo(); pintarCalendario(); pintarResultados();
     pintarJogosTodos(); pintarEstatisticas(); seguirJogoEmFoco();

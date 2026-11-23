@@ -114,15 +114,31 @@ def ler_football_data(token):
         return json.loads(r.read().decode("utf-8"))
 
 
-def enviar(segredo, jogos):
-    corpo = json.dumps({"p_segredo": segredo, "p": {"epoca": EPOCA, "jogos": jogos}}).encode("utf-8")
+def enviar(segredo, jogos, fonte="football-data"):
+    corpo = json.dumps({"p_segredo": segredo, "p": {"epoca": EPOCA, "jogos": jogos, "fonte": fonte}}).encode("utf-8")
     pedido = urllib.request.Request(URL_PROJETO + "/rest/v1/rpc/desporto_sincronizar_fd", data=corpo, method="POST",
                                     headers={"apikey": CHAVE_PUBLICA, "Content-Type": "application/json"})
     with urllib.request.urlopen(pedido, timeout=20) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
-def resposta(autorizacao, ambiente=None, ler=ler_football_data, gravar=enviar):
+def resultados_noticias():
+    """Os jogos por fechar cujo resultado os títulos confirmam (duas fontes;
+    api/_resultados.py), no formato de desporto_sincronizar_fd. É assim que as
+    taças, que a football-data gratuita não tem, chegam à base de dados."""
+    import _resultados
+    _resultados._CACHE["t"] = 0.0
+    saida = []
+    for c in _resultados.obter():
+        j = c["jogo"]
+        saida.append({"competicao": j.get("competicao"), "fase": j.get("fase"),
+                      "data": j["data"].strftime("%Y-%m-%dT%H:%M:%SZ"), "casa": j["casa"], "fora": j["fora"],
+                      "sporting_casa": _resultados.normal(j["casa"]).startswith("sporting"),
+                      "golos_casa": c["casa"], "golos_fora": c["fora"]})
+    return saida
+
+
+def resposta(autorizacao, ambiente=None, ler=ler_football_data, gravar=enviar, noticias=None):
     """(código, corpo). Só corre com o CRON_SECRET da Vercel no cabeçalho."""
     amb = os.environ if ambiente is None else ambiente
     cron, token, segredo = amb.get("CRON_SECRET", ""), amb.get("FOOTBALL_DATA_TOKEN", ""), amb.get("SINCRONIZAR_SEGREDO", "")
@@ -140,5 +156,15 @@ def resposta(autorizacao, ambiente=None, ler=ler_football_data, gravar=enviar):
         r = gravar(segredo, jogos)
     except Exception as e:
         return 502, {"erro": "o Supabase não aceitou", "detalhe": type(e).__name__}
-    return 200, {"ok": True, "lidos": len(jogos), "ignorados": len(ignorados), "supabase": r,
+    # depois da football-data, os resultados que só os jornais já têm (taças)
+    if noticias is None:
+        noticias = resultados_noticias if ambiente is None else (lambda: [])
+    extra = None
+    try:
+        dos_titulos = noticias()
+        if dos_titulos:
+            extra = gravar(segredo, dos_titulos, "noticias")
+    except Exception as e:
+        extra = {"erro": type(e).__name__}
+    return 200, {"ok": True, "lidos": len(jogos), "ignorados": len(ignorados), "supabase": r, "noticias": extra,
                  "quando": datetime.now(timezone.utc).isoformat(timespec="seconds")}
