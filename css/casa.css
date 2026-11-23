@@ -449,3 +449,40 @@ th[aria-sort="ascending"], th[aria-sort="descending"]{ color: var(--verde-claro)
 .ficha__acoes{ display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
 .ficha__acoes .btn-partilhar{ margin: 0; }
 .seguir.is-on{ color: var(--sobre-verde); background: var(--verde); border-color: var(--verde); }
+
+/* =========================================================================
+   FUNDO COM O SÍMBOLO (2026-11-23, a opção «A» escolhida pelo utilizador)
+   No computador, o símbolo do site em grande e muito claro do lado direito,
+   fixo enquanto se desce a página, e um brilho verde suave nos cantos. No
+   telemóvel só o brilho (o símbolo grande distraía e pesava). O fundo base
+   passa para o html; o body fica transparente para os dois pseudo-elementos
+   fixos (z-index -1) ficarem entre o fundo e o conteúdo.
+   ========================================================================= */
+html{ background: var(--carvao); }
+body{ background: transparent; }
+body::before{
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1100px 620px at 100% 0%, var(--brilho-fundo), transparent 62%),
+    radial-gradient(900px 700px at 0% 100%, var(--brilho-fundo-2), transparent 60%);
+}
+@media (min-width: 1100px){
+  body::after{
+    content: ''; position: fixed; z-index: -1; pointer-events: none;
+    right: -5vw; top: 120px; width: min(44vw, 640px); aspect-ratio: 1;
+    background: url(../img/marca/emblema-512.webp) center / contain no-repeat;
+    opacity: var(--opacidade-simbolo);
+  }
+  /* o menu do tema claro tinha fundo próprio (faixa cinzenta): no computador
+     fica transparente e o topo inteiro é o mesmo vidro, com o fundo por trás */
+  :root[data-tema="claro"] .cabeca .menu{ background: transparent; }
+}
+@media print{ body::before, body::after{ display: none; } }
+
+/* o cartão do próximo jogo leva o símbolo em pequeno, no canto */
+.cartaz::after{
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  right: -56px; bottom: -48px; width: 230px; aspect-ratio: 1;
+  background: url(../img/marca/emblema-512.webp) center / contain no-repeat;
+  opacity: .07;
+}
