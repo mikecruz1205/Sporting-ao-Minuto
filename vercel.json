@@ -3,6 +3,10 @@
   "cleanUrls": false,
   "rewrites": [
     {
+      "source": "/.well-known/assetlinks.json",
+      "destination": "/dados/assetlinks.json"
+    },
+    {
       "source": "/calendario.ics",
       "destination": "/api/calendario"
     },

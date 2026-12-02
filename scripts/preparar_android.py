@@ -118,6 +118,10 @@ def main():
         json.dump(twa, f, ensure_ascii=False, indent=2)
     with open(os.path.join(RAIZ, '.well-known', 'assetlinks.json'), 'w', encoding='utf-8') as f:
         json.dump(ligacoes, f, ensure_ascii=False, indent=2)
+    # a Vercel não publica a pasta .well-known: o vercel.json reescreve
+    # /.well-known/assetlinks.json para esta cópia
+    with open(os.path.join(RAIZ, 'dados', 'assetlinks.json'), 'w', encoding='utf-8') as f:
+        json.dump(ligacoes, f, ensure_ascii=False, indent=2)
 
     print('android/twa-manifest.json e .well-known/assetlinks.json gerados para', base)
     print('Depois de publicares o site, confirma que', base + '/.well-known/assetlinks.json', 'responde 200.')
