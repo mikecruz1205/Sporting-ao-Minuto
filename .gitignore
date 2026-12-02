@@ -18,3 +18,15 @@ __pycache__/
 
 # maquetas do brainstorming (local)
 .superpowers/
+
+# app Android: os ficheiros da compilação e as chaves de assinatura nunca vão para o repositório
+# (a chave vive em ~/.sporting-ao-minuto/, fora daqui)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/*.apk
+android/*.aab
+android/*.idsig
+*.keystore
+*.jks

@@ -44,10 +44,24 @@ const PWA = (() => {
     return u && /^https:\/\/play\.google\.com\/store\/apps\/details\?id=/.test(u) ? u : null;
   };
 
+  const apk = () => {
+    const a = (typeof CONFIG !== 'undefined' && CONFIG.app?.apk) || null;
+    return a && /^\/app\/[\w.-]+\.apk$/.test(a.url || '') ? a : null;
+  };
+  function descarregarApk(){
+    const a = apk();
+    if(!a) return;
+    const l = document.createElement('a');
+    l.href = a.url; l.download = a.url.split('/').pop();
+    document.body.appendChild(l); l.click(); l.remove();
+    aviso('A descarregar a app. Quando acabar, abre o ficheiro e autoriza a instalação.');
+  }
+
   /* o que se pode oferecer neste dispositivo, agora */
   function oferta(){
     if(instalada()) return { tipo: 'instalada' };
     if(plataforma === 'android' && playUrl()) return { tipo: 'play', url: playUrl() };
+    if(plataforma === 'android' && apk()) return { tipo: 'apk', url: apk().url };
     if(pedidoInstalacao) return { tipo: 'prompt' };
     if(plataforma === 'ios') return { tipo: 'ios' };
     return { tipo: 'nenhuma' };
@@ -74,6 +88,7 @@ const PWA = (() => {
   async function instalar(){
     const o = oferta();
     if(o.tipo === 'play'){ window.open(o.url, '_blank', 'noopener'); return; }
+    if(o.tipo === 'apk'){ descarregarApk(); return; }
     if(o.tipo === 'ios'){ abrirInstrucoesIOS(); return; }
     if(!pedidoInstalacao) return;
     pedidoInstalacao.prompt();
@@ -178,13 +193,13 @@ const PWA = (() => {
   function pintarBotoes(o){
     const topo = document.getElementById('instalar-topo');
     const gaveta = document.getElementById('instalar-gaveta');
-    const visivel = o.tipo === 'prompt' || o.tipo === 'ios' || o.tipo === 'play';
-    const rotulo = o.tipo === 'play' ? 'Google Play' : o.tipo === 'ios' ? 'Adicionar ao ecrã' : 'Instalar';
+    const visivel = o.tipo === 'prompt' || o.tipo === 'ios' || o.tipo === 'play' || o.tipo === 'apk';
+    const rotulo = o.tipo === 'play' ? 'Google Play' : o.tipo === 'ios' ? 'Adicionar ao ecrã' : o.tipo === 'apk' ? 'Descarregar app' : 'Instalar';
     [topo, gaveta].forEach(b => {
       if(!b) return;
       b.hidden = !visivel;
       const r = b.querySelector('[data-rotulo]');
-      if(r) r.textContent = b === gaveta ? (o.tipo === 'ios' ? 'Adicionar ao ecrã principal' : o.tipo === 'play' ? 'Disponível na Google Play' : 'Instalar aplicação') : rotulo;
+      if(r) r.textContent = b === gaveta ? (o.tipo === 'ios' ? 'Adicionar ao ecrã principal' : o.tipo === 'play' ? 'Disponível na Google Play' : o.tipo === 'apk' ? 'Descarregar a app Android' : 'Instalar aplicação') : rotulo;
     });
   }
 
@@ -196,6 +211,9 @@ const PWA = (() => {
 
     const android = playUrl()
       ? { rotulo: 'Disponível na Google Play', acao: 'play', ativo: true }
+      : apk()
+        ? { rotulo: 'Descarregar a app (APK)', acao: 'apk', ativo: true,
+            nota: `Versão ${apk().versao} · ${apk().tamanho}. Ao abrir o ficheiro, o Android pede para autorizar a instalação.` }
       : plataforma === 'android' && pedidoInstalacao
         ? { rotulo: 'Instalar aplicação', acao: 'instalar', ativo: true }
         : { rotulo: 'Instalar aplicação', nota: plataforma === 'android'
@@ -240,6 +258,7 @@ const PWA = (() => {
     s.querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.acao;
       if(a === 'ios') abrirInstrucoesIOS();
+      else if(a === 'apk') descarregarApk();
       else instalar();
     }));
   }

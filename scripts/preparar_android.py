@@ -93,7 +93,7 @@ def main():
         "isChromeOSOnly": False,
         "isMetaQuest": False,
         "fullScopeUrl": f"{base}/",
-        "minSdkVersion": 21,
+        "minSdkVersion": 24,   # Android 7.0: o mínimo que o Bubblewrap suporta
         "fingerprints": [{"name": f"chave-{i+1}", "value": s} for i, s in enumerate(impressoes)],
         "additionalTrustedOrigins": [],
         "retainedBundles": [],

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "pt.sportingaominuto.app",
+      "sha256_cert_fingerprints": [
+        "EF:3D:6B:1D:57:CA:25:04:CF:33:A5:4E:B4:16:06:26:E2:96:71:A6:CA:50:50:B3:2E:01:5F:98:AB:B1:8A:54"
+      ]
+    }
+  }
+]

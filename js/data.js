@@ -81,10 +81,14 @@ const CONFIG = {
        existir (https://play.google.com/store/apps/details?id=…). Enquanto
        for null, o Android mostra a instalação da PWA — nunca um link
        inventado. Ver docs/ANDROID.md.
+     apk: a app Android para instalar fora da loja (TWA feita com o
+       Bubblewrap, assinada com a chave guardada fora do repositório; ver
+       docs/ANDROID.md). Abre o site em ecrã inteiro, dentro do Chrome.
      --------------------------------------------------------------------- */
   app: {
     nome: 'Sporting ao Minuto',
-    googlePlay: null
+    googlePlay: null,
+    apk: { url: '/app/sporting-ao-minuto.apk', versao: '1.0.0', tamanho: '3 MB' }
   },
 
   /* notificações push: a chave pública VAPID. null = desligadas (ver

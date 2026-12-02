@@ -1,5 +1,23 @@
 # Aplicação Android (Google Play)
 
+## Estado (2026-12-02): APK feita e publicada no site
+
+- **APK 1.0.0** em `app/sporting-ao-minuto.apk` (3 MB), servida pelo site em
+  `/app/sporting-ao-minuto.apk`. No Android, o botão do topo e o do menu
+  passam a dizer «Descarregar app» (`CONFIG.app.apk` em `js/data.js`).
+- Pacote `pt.sportingaominuto.app`, domínio `sporting-fan-ao-minuto.vercel.app`,
+  mínimo Android 7.0 (API 24). O `/.well-known/assetlinks.json` tem a
+  impressão SHA-256 da chave, para a app abrir em ecrã inteiro.
+- **Chave de assinatura**: `~/.sporting-ao-minuto/android.keystore` (alias
+  `android`), **fora do repositório**. Sem ela, as versões seguintes não
+  instalam por cima: guardar uma cópia de segurança.
+- **Nova versão**: subir a versão (ver o topo de `scripts/construir_apk.ps1`)
+  e correr esse script; depois commit e push.
+- Ferramentas em `~/.bubblewrap/` (Java 17, SDK Android, Bubblewrap). O
+  projeto Gradle está em `android/` (gerado pelo Bubblewrap a partir de
+  `android/twa-manifest.json`).
+
+
 ## Decisão: Trusted Web Activity (TWA)
 
 A app Android deve ser uma **Trusted Web Activity**, gerada com o

@@ -1,0 +1,80 @@
+{
+  "packageId": "pt.sportingaominuto.app",
+  "host": "sporting-fan-ao-minuto.vercel.app",
+  "name": "Sporting ao Minuto",
+  "launcherName": "Sporting",
+  "display": "standalone",
+  "orientation": "default",
+  "themeColor": "#0a0c0b",
+  "themeColorDark": "#0a0c0b",
+  "navigationColor": "#0a0c0b",
+  "navigationColorDark": "#0a0c0b",
+  "navigationDividerColor": "#1f2422",
+  "navigationDividerColorDark": "#1f2422",
+  "backgroundColor": "#0a0c0b",
+  "enableNotifications": true,
+  "startUrl": "/?origem=android",
+  "iconUrl": "https://sporting-fan-ao-minuto.vercel.app/img/icones/icone-512.png",
+  "maskableIconUrl": "https://sporting-fan-ao-minuto.vercel.app/img/icones/maskable-512.png",
+  "monochromeIconUrl": "https://sporting-fan-ao-minuto.vercel.app/img/icones/badge-96.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "C:/Users/user/.sporting-ao-minuto/android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Ao minuto",
+      "shortName": "Ao minuto",
+      "url": "/ao-minuto?origem=android",
+      "chosenIconUrl": "https://sporting-fan-ao-minuto.vercel.app/img/icones/icone-192.png"
+    },
+    {
+      "name": "Jogos e resultados",
+      "shortName": "Jogos",
+      "url": "/jogos?origem=android",
+      "chosenIconUrl": "https://sporting-fan-ao-minuto.vercel.app/img/icones/icone-192.png"
+    },
+    {
+      "name": "Classificação",
+      "shortName": "Tabela",
+      "url": "/classificacao?origem=android",
+      "chosenIconUrl": "https://sporting-fan-ao-minuto.vercel.app/img/icones/icone-192.png"
+    },
+    {
+      "name": "Modalidades",
+      "shortName": "Modalidades",
+      "url": "/modalidades?origem=android",
+      "chosenIconUrl": "https://sporting-fan-ao-minuto.vercel.app/img/icones/icone-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://sporting-fan-ao-minuto.vercel.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://sporting-fan-ao-minuto.vercel.app/",
+  "minSdkVersion": 24,
+  "fingerprints": [
+    {
+      "name": "chave-1",
+      "value": "EF:3D:6B:1D:57:CA:25:04:CF:33:A5:4E:B4:16:06:26:E2:96:71:A6:CA:50:50:B3:2E:01:5F:98:AB:B1:8A:54"
+    }
+  ],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "navigate-existing",
+  "displayOverride": [
+    "standalone",
+    "minimal-ui"
+  ]
+}

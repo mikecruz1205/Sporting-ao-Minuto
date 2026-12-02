@@ -75,6 +75,9 @@ self.addEventListener('fetch', evento => {
   /* contas, chat e fantasy: sempre direto ao servidor */
   if(/supabase\.(co|in)$/.test(url.hostname)) return;
 
+  /* a APK para descarregar vai sempre direta à rede (não é uma página) */
+  if(url.origin === self.location.origin && url.pathname.startsWith('/app/')) return;
+
   /* navegação entre páginas do site */
   if(pedido.mode === 'navigate'){
     evento.respondWith(pagina(evento));
